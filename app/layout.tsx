@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     title: 'Grapes & Sons Excavating',
     description: 'Full-service excavation in the Colorado Rockies and southeastern Wyoming.',
     images: ['/og.png'],
-  },
+  }, 
 };
 
 export default function RootLayout({ children }: Readonly<{ children:React.ReactNode }>) {
