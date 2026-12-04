@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://www.grapesandsons.com'),
   title: 'Grapes & Sons Excavating | Colorado & Wyoming',
   description: 'Full-service excavation in the Colorado Rockies and southeastern Wyoming.',
+  icons: { icon: '/favicon.svg' },
   openGraph: {
     title: 'Grapes & Sons Excavating',
     description: 'Full-service excavation in the Colorado Rockies and southeastern Wyoming.',
