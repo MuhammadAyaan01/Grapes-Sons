@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { FormEvent, useEffect, useRef, useState } from 'react';
+import MobileMenu from './MobileMenu';
 
 const services = [
   { number: '01', title: 'Site Preparation', text: 'Thoughtful clearing, grading, drainage, and groundwork that sets the entire build up for success.' },
@@ -13,6 +14,13 @@ const services = [
 ];
 
 const trust = ['Skilled operators', 'Clear communication', 'Written estimates', 'Built for mountain terrain'];
+const navLinks = [
+  { label: 'Home', href: '#top' },
+  { label: 'Services', href: '#services' },
+  { label: 'Our work', href: '#work' },
+  { label: 'About', href: '#about' },
+  { label: 'Contact', href: '#contact' },
+];
 
 export default function Home() {
   const [status, setStatus] = useState('');
@@ -51,26 +59,13 @@ export default function Home() {
       <div className="reading-progress" aria-hidden="true" />
       <header className="site-header">
         <a className="brand" href="#top" aria-label="Grapes and Sons Excavating home">
-          <span className="logo-crop" aria-hidden="true" />
+          <Image src="/grapes-and-sons-logo.webp" alt="" width={520} height={349} priority unoptimized />
         </a>
         <nav className="desktop-nav" aria-label="Primary navigation">
           <a href="#services">Services</a><a href="#work">Our work</a><a href="#about">About</a><a href="#contact">Contact</a>
         </nav>
         <a className="header-cta" href="tel:3035821131">Call Colorado</a>
-        <details className="mobile-menu" onKeyDown={event => {
-          if (event.key !== 'Escape' || !event.currentTarget.open) return;
-          event.currentTarget.open = false;
-          event.currentTarget.querySelector('summary')?.focus();
-        }}>
-          <summary>Menu</summary>
-          <nav aria-label="Mobile navigation" onClick={event => {
-            if (event.target instanceof HTMLElement && event.target.closest('a')) {
-              event.currentTarget.closest('details')?.removeAttribute('open');
-            }
-          }}>
-            <a href="#services">Services</a><a href="#work">Our work</a><a href="#about">About</a><a href="#contact">Contact</a>
-          </nav>
-        </details>
+        <MobileMenu links={navLinks} action={{ label: 'Request an estimate', href: '#estimate' }} breakpoint={901} />
       </header>
 
       <section className="hero" id="top">
@@ -158,12 +153,12 @@ export default function Home() {
             <a href="tel:3073310068"><small>Wyoming location</small><strong>307-331-0068</strong></a>
           </div>
         </div>
-        <form id="estimate" className="estimate-form" onSubmit={submitEstimate}>
+        <form id="estimate" className="estimate-form form-controls" onSubmit={submitEstimate}>
           <div className="field-row">
-            <label>Name<input name="name" autoComplete="name" required /></label>
-            <label>Phone<input name="phone" type="tel" autoComplete="tel" required /></label>
+            <label>Name<input name="name" autoComplete="name" enterKeyHint="next" required /></label>
+            <label>Phone<input name="phone" type="tel" autoComplete="tel" enterKeyHint="next" required /></label>
           </div>
-          <label>Project location<input name="location" autoComplete="street-address" required /></label>
+          <label>Project location<input name="location" autoComplete="street-address" enterKeyHint="next" required /></label>
           <label>Project type
             <select name="project" value={project} onChange={event => setProject(event.currentTarget.value)} required>
               <option value="" disabled>Select a service</option>
@@ -177,7 +172,7 @@ export default function Home() {
       </section>
 
       <footer>
-        <div className="footer-brand"><span className="logo-crop" aria-hidden="true" /></div>
+        <div className="footer-brand"><Image src="/grapes-and-sons-logo.webp" alt="Grapes & Sons Excavating" width={520} height={349} unoptimized /></div>
         <p>Full-service excavation for the Colorado Rockies and southeastern Wyoming.</p>
         <nav aria-label="Footer navigation"><a href="#services">Services</a><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
         <small>© 2026 Grapes & Sons Excavating LLC. All rights reserved.</small>
