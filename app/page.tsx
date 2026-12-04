@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 
 const services = [
   { number: '01', title: 'Site Preparation', text: 'Thoughtful clearing, grading, drainage, and groundwork that sets the entire build up for success.' },
@@ -16,6 +16,24 @@ const trust = ['Skilled operators', 'Clear communication', 'Written estimates', 
 
 export default function Home() {
   const [status, setStatus] = useState('');
+  const [project, setProject] = useState('');
+  const main = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const targets = main.current?.querySelectorAll('[data-reveal]');
+    if (!targets || !('IntersectionObserver' in window)) return;
+
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('is-in-view');
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: 0.18 });
+
+    targets.forEach(target => observer.observe(target));
+    return () => observer.disconnect();
+  }, []);
 
   function submitEstimate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -29,7 +47,8 @@ export default function Home() {
   }
 
   return (
-    <main>
+    <main ref={main}>
+      <div className="reading-progress" aria-hidden="true" />
       <header className="site-header">
         <a className="brand" href="#top" aria-label="Grapes and Sons Excavating home">
           <span className="logo-crop" aria-hidden="true" />
@@ -38,9 +57,17 @@ export default function Home() {
           <a href="#services">Services</a><a href="#work">Our work</a><a href="#about">About</a><a href="#contact">Contact</a>
         </nav>
         <a className="header-cta" href="tel:3035821131">Call Colorado</a>
-        <details className="mobile-menu">
+        <details className="mobile-menu" onKeyDown={event => {
+          if (event.key !== 'Escape' || !event.currentTarget.open) return;
+          event.currentTarget.open = false;
+          event.currentTarget.querySelector('summary')?.focus();
+        }}>
           <summary>Menu</summary>
-          <nav aria-label="Mobile navigation">
+          <nav aria-label="Mobile navigation" onClick={event => {
+            if (event.target instanceof HTMLElement && event.target.closest('a')) {
+              event.currentTarget.closest('details')?.removeAttribute('open');
+            }
+          }}>
             <a href="#services">Services</a><a href="#work">Our work</a><a href="#about">About</a><a href="#contact">Contact</a>
           </nav>
         </details>
@@ -67,34 +94,34 @@ export default function Home() {
       </section>
 
       <section className="services section" id="services">
-        <div className="section-heading">
+        <div className="section-heading" data-reveal>
           <div><p className="kicker">What we do</p><h2>Earthwork with<br /><em>purpose.</em></h2></div>
           <p className="section-intro">From the first cut to final grade, our work is grounded in preparation, precision, and respect for the land.</p>
         </div>
         <div className="service-list">
           {services.map((service) => (
-            <article className="service-item" key={service.number}>
+            <article className="service-item" key={service.number} data-reveal>
               <span className="service-number">{service.number}</span>
               <h3>{service.title}</h3>
               <p>{service.text}</p>
-              <a href="#contact" aria-label={`Request an estimate for ${service.title}`}>Discuss your project <span>↗</span></a>
+              <a href="#estimate" onClick={() => setProject(service.title)} aria-label={`Request an estimate for ${service.title}`}>Discuss your project <span>↗</span></a>
             </article>
           ))}
         </div>
       </section>
 
       <section className="work" id="work">
-        <div className="work-copy">
+        <div className="work-copy" data-reveal>
           <p className="kicker kicker-light">Selected work</p>
           <h2>Mountain-ready.<br /><em>Site-proven.</em></h2>
           <p>Our equipment and crews are at home on demanding sites—from new residential foundations to commercial site work and infrastructure.</p>
           <div className="work-tags"><span>Residential</span><span>Commercial</span><span>Septic</span></div>
         </div>
-        <figure className="work-image work-image-main">
+        <figure className="work-image work-image-main" data-reveal>
           <Image src="/project-residential.jpg" alt="Excavator working in snowy mountain terrain" fill sizes="(max-width: 900px) 100vw, 60vw" />
           <figcaption><b>Built for the terrain</b><span>Colorado Rockies</span></figcaption>
         </figure>
-        <figure className="work-image work-image-secondary">
+        <figure className="work-image work-image-secondary" data-reveal>
           <Image src="/project-commercial.jpg" alt="Multiple excavators prepared for site work" fill sizes="(max-width: 900px) 100vw, 38vw" />
           <figcaption><b>The right fleet</b><span>For the work ahead</span></figcaption>
         </figure>
@@ -102,7 +129,7 @@ export default function Home() {
 
       <section className="about section" id="about">
         <div className="about-mark" aria-hidden="true">G&S</div>
-        <div className="about-copy">
+        <div className="about-copy" data-reveal>
           <p className="kicker">First-class excavation</p>
           <h2>We really dig<br /><em>what we do.</em></h2>
           <p className="lead">The first and most important decision of any building project is selecting the right excavation company.</p>
@@ -112,17 +139,17 @@ export default function Home() {
       </section>
 
       <section className="trust-section">
-        <div className="trust-top">
+        <div className="trust-top" data-reveal>
           <p className="kicker kicker-light">Why Grapes & Sons</p>
           <h2>Higher standards.<br /><em>Better groundwork.</em></h2>
         </div>
         <div className="trust-grid">
-          {trust.map((item, index) => <article key={item}><span>0{index + 1}</span><h3>{item}</h3></article>)}
+          {trust.map((item, index) => <article key={item} data-reveal><span>0{index + 1}</span><h3>{item}</h3></article>)}
         </div>
       </section>
 
       <section className="contact section" id="contact">
-        <div className="contact-copy">
+        <div className="contact-copy" data-reveal>
           <p className="kicker">Start a conversation</p>
           <h2>Let’s move some<br /><em>earth.</em></h2>
           <p>Tell us where you’re building and what the site needs. We’ll start with a short meet and greet, then provide a free written estimate.</p>
@@ -131,14 +158,14 @@ export default function Home() {
             <a href="tel:3073310068"><small>Wyoming location</small><strong>307-331-0068</strong></a>
           </div>
         </div>
-        <form className="estimate-form" onSubmit={submitEstimate}>
+        <form id="estimate" className="estimate-form" onSubmit={submitEstimate}>
           <div className="field-row">
             <label>Name<input name="name" autoComplete="name" required /></label>
             <label>Phone<input name="phone" type="tel" autoComplete="tel" required /></label>
           </div>
           <label>Project location<input name="location" autoComplete="street-address" required /></label>
           <label>Project type
-            <select name="project" defaultValue="" required>
+            <select name="project" value={project} onChange={event => setProject(event.currentTarget.value)} required>
               <option value="" disabled>Select a service</option>
               {services.map((service) => <option key={service.title}>{service.title}</option>)}
             </select>
